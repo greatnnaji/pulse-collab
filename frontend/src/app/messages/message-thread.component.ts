@@ -29,6 +29,18 @@ export class MessageThreadComponent implements OnInit, AfterViewInit {
   private currentUserId: number | null = null;
   private readonly destroyRef = inject(DestroyRef);
 
+  // Demo visitors get a tip for seeing messages sync live between two windows.
+  readonly liveTipDismissed = signal(false);
+  readonly liveTip = computed(() => {
+    const demoUser = this.authService.demoUser();
+    if (!demoUser || this.liveTipDismissed()) {
+      return null;
+    }
+    return demoUser === 'carol'
+      ? { other: 'Bob', button: 'Try the demo' }
+      : { other: 'Carol', button: 'Try as Carol' };
+  });
+
   @ViewChild('scrollContainer', { static: false }) scrollContainer?: ElementRef<HTMLDivElement>;
 
   constructor(
@@ -195,10 +207,10 @@ export class MessageThreadComponent implements OnInit, AfterViewInit {
     this.newMessage.set('');
     this.loadMessages();
 
-    // Subscribe to new group on WebSocket
-    if (this.wsService.connectionState$.value === 'connected') {
-      this.wsService.subscribeToGroupMessages(groupId);
-    }
+    // Subscribe to new group on WebSocket. Call this even while still connecting: the service
+    // remembers the destination and subscribes once the connection is up, so live messages
+    // aren't lost when message history loads before the WebSocket handshake finishes.
+    this.wsService.subscribeToGroupMessages(groupId);
   }
 
   private scrollToBottom(): void {

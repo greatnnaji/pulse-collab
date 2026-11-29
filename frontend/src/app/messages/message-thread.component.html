@@ -8,6 +8,14 @@
     </div>
   </header>
 
+  <aside *ngIf="liveTip() as tip" class="live-tip">
+    <span>
+      <strong>See it live:</strong> open this site in a private window, click <em>{{ tip.button }}</em>
+      to join as {{ tip.other }}, and send a message. It appears here instantly over WebSocket.
+    </span>
+    <button type="button" class="live-tip-close" aria-label="Dismiss tip" (click)="liveTipDismissed.set(true)">×</button>
+  </aside>
+
   <div *ngIf="loading() && messages().length === 0" class="state">Loading messages...</div>
   <div *ngIf="error()" class="state error">{{ error() }}</div>
 

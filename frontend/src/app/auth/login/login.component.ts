@@ -56,11 +56,11 @@ export class LoginComponent {
     });
   }
 
-  onTryDemo(): void {
+  onTryDemo(user?: string): void {
     this.submitError.set(null);
     this.submitSuccess.set(null);
     this.isSubmitting.set(true);
-    this.authService.demoLogin().pipe(
+    this.authService.demoLogin(user).pipe(
       // Open the demo team's chat directly instead of the empty dashboard.
       switchMap(() => this.groupService.getGroups().pipe(
         map((groups) => (groups.length ? `/app/groups/${groups[0].id}/messages` : '/app')),
