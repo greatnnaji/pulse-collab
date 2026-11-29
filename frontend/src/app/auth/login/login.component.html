@@ -28,5 +28,9 @@
   <button type="button" class="demo-button" (click)="onTryDemo()" [disabled]="isSubmitting()">
     Try the demo (no sign-up)
   </button>
-  <p class="demo-hint">Signs you in as Bob in a team chat with message history.</p>
+  <p class="demo-hint">
+    Signs you in as Bob in a team chat with message history.
+    Second window?
+    <button type="button" class="link-button" (click)="onTryDemo('carol')" [disabled]="isSubmitting()">Try as Carol</button>
+  </p>
 </form>
