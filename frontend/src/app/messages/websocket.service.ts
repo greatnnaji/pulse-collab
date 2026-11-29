@@ -149,7 +149,8 @@ export class WebSocketService implements OnDestroy {
     }
 
     if (!this.client || !this.client.connected) {
-      console.warn('WebSocket not connected; cannot subscribe');
+      // restoreSubscriptions() picks this destination up once the connection is established.
+      console.debug('[WebSocketService] not connected yet; subscription deferred', { destination });
       return;
     }
 

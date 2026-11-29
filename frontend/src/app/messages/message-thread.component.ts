@@ -195,10 +195,10 @@ export class MessageThreadComponent implements OnInit, AfterViewInit {
     this.newMessage.set('');
     this.loadMessages();
 
-    // Subscribe to new group on WebSocket
-    if (this.wsService.connectionState$.value === 'connected') {
-      this.wsService.subscribeToGroupMessages(groupId);
-    }
+    // Subscribe to new group on WebSocket. Call this even while still connecting: the service
+    // remembers the destination and subscribes once the connection is up, so live messages
+    // aren't lost when message history loads before the WebSocket handshake finishes.
+    this.wsService.subscribeToGroupMessages(groupId);
   }
 
   private scrollToBottom(): void {
