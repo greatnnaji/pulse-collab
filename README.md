@@ -3,6 +3,8 @@ A WhatsApp-style team collaboration app with real-time messaging, built with Ang
 
 **Live app:** [pulse-collab-five.vercel.app](https://pulse-collab-five.vercel.app/auth/login)
 
+Click **Try the demo** to sign in as Bob with no sign-up. To watch real-time sync, open a second, private window, click **Try as Carol**, and send messages back and forth.
+
 ## Demo
 [Watch the demo](https://www.youtube.com/watch?v=gal_G-5lElU)
 
