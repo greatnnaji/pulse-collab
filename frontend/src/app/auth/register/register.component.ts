@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 
+import { authErrorMessage } from '../auth-error';
 import { AuthService } from '../auth.service';
 
 const passwordMatchValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
@@ -78,8 +79,8 @@ export class RegisterComponent {
         this.submitSuccess.set('Registration successful.');
         this.router.navigateByUrl('/app');
       },
-      error: () => {
-        this.submitError.set('Registration failed. Please review your details and try again.');
+      error: (err) => {
+        this.submitError.set(authErrorMessage(err, 'Registration failed. Please review your details and try again.'));
         this.isSubmitting.set(false);
       },
       complete: () => this.isSubmitting.set(false)

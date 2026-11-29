@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 
+import { authErrorMessage } from '../auth-error';
 import { AuthService } from '../auth.service';
 import { GroupService } from '../../groups/group.service';
 
@@ -47,8 +48,8 @@ export class LoginComponent {
         this.submitSuccess.set('Login successful.');
         this.router.navigateByUrl('/app');
       },
-      error: () => {
-        this.submitError.set('Login failed. Please check your credentials and try again.');
+      error: (err) => {
+        this.submitError.set(authErrorMessage(err, 'Login failed. Please check your credentials and try again.'));
         this.isSubmitting.set(false);
       },
       complete: () => this.isSubmitting.set(false)
@@ -68,11 +69,7 @@ export class LoginComponent {
     ).subscribe({
       next: (url) => this.router.navigateByUrl(url),
       error: (err) => {
-        this.submitError.set(
-          err?.status === 429
-            ? 'Too many attempts. Please wait a minute and try again.'
-            : 'The demo is unavailable right now. Please try again shortly.'
-        );
+        this.submitError.set(authErrorMessage(err, 'The demo is unavailable right now. Please try again shortly.'));
         this.isSubmitting.set(false);
       },
       complete: () => this.isSubmitting.set(false)
