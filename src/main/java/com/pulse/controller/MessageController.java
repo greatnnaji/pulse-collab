@@ -5,6 +5,7 @@ import com.pulse.dto.MessageResponse;
 import com.pulse.ratelimit.RateLimiter;
 import com.pulse.service.MessageService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 
+@Tag(name = "Messages", description = "Read a group's history and post messages (also broadcast live on /topic/groups/{groupId}).")
 @RestController
 @RequestMapping("/api/groups/{groupId}/messages")
 @RequiredArgsConstructor
