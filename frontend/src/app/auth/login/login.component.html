@@ -22,4 +22,11 @@
   <button type="submit" [disabled]="isSubmitting()">
     {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
   </button>
+
+  <div class="demo-divider"><span>or</span></div>
+
+  <button type="button" class="demo-button" (click)="onTryDemo()" [disabled]="isSubmitting()">
+    Try the demo (no sign-up)
+  </button>
+  <p class="demo-hint">Signs you in as Bob in a team chat with message history.</p>
 </form>
