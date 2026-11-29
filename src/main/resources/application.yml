@@ -51,3 +51,11 @@ cors:
 # New users auto-join this group on registration (leave unset to disable)
 demo:
   group-id: ${DEMO_GROUP_ID:}
+  # Seeded accounts the "Try demo" button signs in as (first is the default). Empty = off.
+  users: ${DEMO_USERS:bob,carol}
+  # Daily wipe of the demo group's messages back to the seed conversation (UTC).
+  reset-cron: ${DEMO_RESET_CRON:0 0 8 * * *}
+
+rate-limit:
+  auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:10}          # login/register/demo, per IP
+  messages-per-minute: ${RATE_LIMIT_MESSAGES_PER_MINUTE:20}  # per user

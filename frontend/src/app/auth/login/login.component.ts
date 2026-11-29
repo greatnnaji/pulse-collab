@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../auth.service';
+import { GroupService } from '../../groups/group.service';
 
 @Component({
   selector: 'app-login',
@@ -25,6 +27,7 @@ export class LoginComponent {
   constructor(
     private readonly formBuilder: FormBuilder,
     private readonly authService: AuthService,
+    private readonly groupService: GroupService,
     private readonly router: Router
   ) {}
 
@@ -46,6 +49,30 @@ export class LoginComponent {
       },
       error: () => {
         this.submitError.set('Login failed. Please check your credentials and try again.');
+        this.isSubmitting.set(false);
+      },
+      complete: () => this.isSubmitting.set(false)
+    });
+  }
+
+  onTryDemo(): void {
+    this.submitError.set(null);
+    this.submitSuccess.set(null);
+    this.isSubmitting.set(true);
+    this.authService.demoLogin().pipe(
+      // Open the demo team's chat directly instead of the empty dashboard.
+      switchMap(() => this.groupService.getGroups().pipe(
+        map((groups) => (groups.length ? `/app/groups/${groups[0].id}/messages` : '/app')),
+        catchError(() => of('/app'))
+      ))
+    ).subscribe({
+      next: (url) => this.router.navigateByUrl(url),
+      error: (err) => {
+        this.submitError.set(
+          err?.status === 429
+            ? 'Too many attempts. Please wait a minute and try again.'
+            : 'The demo is unavailable right now. Please try again shortly.'
+        );
         this.isSubmitting.set(false);
       },
       complete: () => this.isSubmitting.set(false)

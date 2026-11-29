@@ -148,4 +148,68 @@ class AuthServiceTest {
         verify(auditLogService).recordIndependent(any(), any(), any(), any(), any(), any(), any());
         verify(jwtService, never()).generateToken(any(), any());
     }
+
+    @Test
+    void demoLogin_defaultsToFirstDemoUserAndIssuesToken() {
+        ReflectionTestUtils.setField(authService, "demoUsers", "alice, bob");
+        User alice = User.builder().id(1L).username("alice").email("alice@example.com").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
+        when(jwtService.generateToken(1L, "alice")).thenReturn("token");
+
+        AuthResponse response = authService.demoLogin(null);
+
+        assertEquals("token", response.getToken());
+        assertEquals("alice", response.getUsername());
+        verify(passwordEncoder, never()).matches(any(), any());
+    }
+
+    @Test
+    void demoLogin_rejoinsDemoGroupIfVisitorLeftIt() {
+        ReflectionTestUtils.setField(authService, "demoUsers", "bob");
+        ReflectionTestUtils.setField(authService, "demoGroupId", 7L);
+        User bob = User.builder().id(2L).username("bob").email("bob@example.com").build();
+        Group group = Group.builder().id(7L).name("Product Team").build();
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.of(bob));
+        when(groupMemberRepository.existsByGroupIdAndUserId(7L, 2L)).thenReturn(false);
+        when(groupRepository.findById(7L)).thenReturn(Optional.of(group));
+        when(jwtService.generateToken(2L, "bob")).thenReturn("token");
+
+        authService.demoLogin(null);
+
+        ArgumentCaptor<GroupMember> member = ArgumentCaptor.forClass(GroupMember.class);
+        verify(groupMemberRepository).save(member.capture());
+        assertEquals(GroupMember.MemberRole.MEMBER, member.getValue().getRole());
+        assertEquals(bob, member.getValue().getUser());
+    }
+
+    @Test
+    void demoLogin_canPickAnotherDemoUser() {
+        ReflectionTestUtils.setField(authService, "demoUsers", "alice,bob");
+        User bob = User.builder().id(2L).username("bob").email("bob@example.com").build();
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.of(bob));
+        when(jwtService.generateToken(2L, "bob")).thenReturn("token-bob");
+
+        assertEquals("bob", authService.demoLogin("bob").getUsername());
+    }
+
+    @Test
+    void demoLogin_rejectsAccountsOutsideTheDemoList() {
+        ReflectionTestUtils.setField(authService, "demoUsers", "alice,bob");
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> authService.demoLogin("mallory"));
+
+        assertEquals(400, exception.getStatusCode().value());
+        verify(userRepository, never()).findByUsername(any());
+    }
+
+    @Test
+    void demoLogin_isDisabledWhenNoDemoUsersConfigured() {
+        ReflectionTestUtils.setField(authService, "demoUsers", "");
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> authService.demoLogin(null));
+
+        assertEquals(404, exception.getStatusCode().value());
+    }
 }

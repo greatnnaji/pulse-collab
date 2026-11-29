@@ -20,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -36,6 +38,11 @@ public class AuthService {
     // Group every new user joins on sign-up, so the deployed demo isn't empty. Unset = off.
     @Value("${demo.group-id:#{null}}")
     private Long demoGroupId;
+
+    // Seeded accounts the "Try demo" button can sign in as, first one is the default. Empty = off.
+    // Keep these to plain members: the group owner could remove everyone else from the demo.
+    @Value("${demo.users:bob,carol}")
+    private String demoUsers;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -97,6 +104,46 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
 
+        return completeLogin(user, "User logged in");
+    }
+
+    // Signs in as a seeded demo account without a password, so visitors can try the app in one click.
+    @Transactional
+    public AuthResponse demoLogin(String requestedUsername) {
+        List<String> allowed = demoUsernames();
+        if (allowed.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Demo login is disabled");
+        }
+
+        String username = (requestedUsername == null || requestedUsername.isBlank())
+                ? allowed.get(0)
+                : requestedUsername.trim();
+        if (!allowed.contains(username)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a demo account");
+        }
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Demo account not set up"));
+
+        // A previous visitor may have left the demo group as this user; put them back.
+        if (demoGroupId != null && !groupMemberRepository.existsByGroupIdAndUserId(demoGroupId, user.getId())) {
+            joinDemoGroup(user);
+        }
+
+        return completeLogin(user, "Demo login");
+    }
+
+    public List<String> demoUsernames() {
+        if (demoUsers == null) {
+            return List.of();
+        }
+        return Arrays.stream(demoUsers.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .toList();
+    }
+
+    private AuthResponse completeLogin(User user, String auditMessage) {
         user.setLastSeenAt(LocalDateTime.now());
         user.setStatus(User.UserStatus.ONLINE);
         userRepository.save(user);
@@ -107,7 +154,7 @@ public class AuthService {
             "USER",
             user.getId(),
             user.getUsername(),
-            "User logged in"
+            auditMessage
         );
 
         String token = jwtService.generateToken(user.getId(), user.getUsername());
@@ -139,7 +186,7 @@ public class AuthService {
                 "GROUP",
                 group.getId(),
                 group.getName(),
-                "User auto-joined demo group on registration"
+                "User auto-joined demo group"
             );
         }, () -> log.warn("Demo group {} not found, skipping auto-join for user {}", demoGroupId, user.getId()));
     }

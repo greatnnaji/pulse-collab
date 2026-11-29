@@ -23,6 +23,14 @@ export class AuthService {
     );
   }
 
+  demoLogin(user?: string): Observable<CurrentUser> {
+    const options = user ? { params: { user } } : {};
+    return this.http.post<AuthResponse>(`${this.baseUrl}/demo`, null, options).pipe(
+      tap((response) => this.storeJwt(response.token)),
+      switchMap(() => this.getCurrentUser())
+    );
+  }
+
   register(payload: RegisterRequest): Observable<CurrentUser> {
     return this.http.post<AuthResponse>(`${this.baseUrl}/register`, payload).pipe(
       tap((response) => this.storeJwt(response.token)),

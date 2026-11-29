@@ -96,7 +96,9 @@ export class AppShellComponent implements OnInit {
         next: ({ groups, invites }) => {
           this.groups.set(groups);
           this.invites.set(invites);
-          this.selectedGroupId.set(null);
+          // Keep the group from the URL selected, so reloads and deep links open that chat.
+          const routeGroupId = Number(this.router.url.match(/^\/app\/groups\/(\d+)/)?.[1]);
+          this.selectedGroupId.set(groups.some((group) => group.id === routeGroupId) ? routeGroupId : null);
         },
         error: () => {
           this.loadingError.set('Unable to load your dashboard. Please refresh and try again.');
