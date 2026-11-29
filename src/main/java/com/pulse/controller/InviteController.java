@@ -3,6 +3,7 @@ package com.pulse.controller;
 import com.pulse.dto.InviteResponse;
 import com.pulse.dto.MemberResponse;
 import com.pulse.service.GroupService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+@Tag(name = "Invites", description = "Accept or decline group invitations.")
 @RestController
 @RequestMapping("/api/invites")
 @RequiredArgsConstructor

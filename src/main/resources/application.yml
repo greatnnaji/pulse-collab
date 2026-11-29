@@ -35,6 +35,13 @@ server:
     include-message: always
     include-binding-errors: always
 
+springdoc:
+  swagger-ui:
+    path: /docs                 # Swagger UI; the raw spec is at /v3/api-docs
+    persist-authorization: true # keep the pasted JWT across page reloads
+    tags-sorter: alpha
+    operations-sorter: method
+
 logging:
   level:
     com.pulse.config.websocket.WebSocketAuthChannelInterceptor: DEBUG
