@@ -29,6 +29,18 @@ export class MessageThreadComponent implements OnInit, AfterViewInit {
   private currentUserId: number | null = null;
   private readonly destroyRef = inject(DestroyRef);
 
+  // Demo visitors get a tip for seeing messages sync live between two windows.
+  readonly liveTipDismissed = signal(false);
+  readonly liveTip = computed(() => {
+    const demoUser = this.authService.demoUser();
+    if (!demoUser || this.liveTipDismissed()) {
+      return null;
+    }
+    return demoUser === 'carol'
+      ? { other: 'Bob', button: 'Try the demo' }
+      : { other: 'Carol', button: 'Try as Carol' };
+  });
+
   @ViewChild('scrollContainer', { static: false }) scrollContainer?: ElementRef<HTMLDivElement>;
 
   constructor(
